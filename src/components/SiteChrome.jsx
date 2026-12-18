@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import logoImage from "../../assets/traderafroz-logo.png";
 
 export function SiteHeader({ settings }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -42,7 +43,7 @@ export function SiteHeader({ settings }) {
       </div>
       <nav className="nav shell" aria-label="Main navigation">
         <a className="brand" href="#home" aria-label="TRADERAFROZ home">
-          <img className="brand-logo" src="/assets/traderafroz-logo.png" alt="" />
+          <img className="brand-logo" src={logoImage} alt="" />
           <span className="brand-name">TRADERAFROZ</span>
         </a>
         <button
@@ -105,7 +106,7 @@ export function SiteFooter({ settings }) {
       <div className="shell footer-main">
         <div className="footer-brand">
           <a className="brand" href="#home" aria-label="TRADERAFROZ home">
-            <img className="brand-logo" src="/assets/traderafroz-logo.png" alt="" />
+            <img className="brand-logo" src={logoImage} alt="" />
             <span className="brand-name">TRADERAFROZ</span>
           </a>
           <p>Learn the craft. Respect the risk.<br />Build a process of your own.</p>

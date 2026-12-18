@@ -25,6 +25,7 @@ import { useAuth } from "../auth/AuthProvider.jsx";
 import { normalizeLearningPoints } from "../lib/courseFormValues.js";
 import { defaultSiteSettings } from "../lib/siteDefaults.js";
 import { supabase } from "../lib/adminSupabase.js";
+import logoImage from "../../assets/traderafroz-logo.png";
 import {
   deleteMedia,
   deleteRow,
@@ -667,7 +668,7 @@ export function AdminDashboardPage() {
   return (
     <div className="admin-dashboard">
       <aside className="admin-sidebar">
-        <a className="admin-brand" href="/"><img src="/assets/traderafroz-logo.png" alt="" /><span>TRADERAFROZ<small>ADMIN CONSOLE</small></span></a>
+        <a className="admin-brand" href="/"><img src={logoImage} alt="" /><span>TRADERAFROZ<small>ADMIN CONSOLE</small></span></a>
         <span className="admin-nav-label">WORKSPACE</span>
         <nav aria-label="Admin sections">
           {navigation.map(({ id, label, icon: Icon }) => (
