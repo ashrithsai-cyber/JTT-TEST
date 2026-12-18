@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 export function SiteHeader({ settings }) {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -9,6 +9,21 @@ export function SiteHeader({ settings }) {
     ["Tools", "#tools"],
   ];
 
+  useEffect(() => {
+    function closeOnEscape(event) {
+      if (event.key === "Escape") setMenuOpen(false);
+    }
+    function closeOnDesktop() {
+      if (window.innerWidth > 700) setMenuOpen(false);
+    }
+    window.addEventListener("keydown", closeOnEscape);
+    window.addEventListener("resize", closeOnDesktop);
+    return () => {
+      window.removeEventListener("keydown", closeOnEscape);
+      window.removeEventListener("resize", closeOnDesktop);
+    };
+  }, []);
+
   return (
     <header className="site-header">
       <div className="header-offer-ticker" aria-label="Course offers">
@@ -18,6 +33,8 @@ export function SiteHeader({ settings }) {
               <span><strong>ONLINE COURSE</strong> — ₹10,000</span>
               <b aria-hidden="true">✦</b>
               <span><strong>OFFLINE COURSE</strong> — ₹33,999</span>
+              <b aria-hidden="true">✦</b>
+              <span><strong>Register Now</strong> to get 50% off — Apply Coupon: “CRYPTO”</span>
               <b aria-hidden="true">✦</b>
             </div>
           ))}

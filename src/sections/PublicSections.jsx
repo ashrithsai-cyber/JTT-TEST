@@ -90,9 +90,9 @@ export function HeroSection({ settings }) {
         <h1>{settings.hero_heading}<br /><span>{settings.hero_heading_accent}</span></h1>
         <p className="hero-intro">{settings.hero_description}</p>
         <div className="hero-actions">
-          <a className="button button-gold hero-action-button" href="#courses">Offline Class</a>
+          <a className="button button-gold hero-action-button" href="#courses">Offline Course</a>
           <a className="button hero-action-button" href="#courses">Online Class</a>
-          <a className="button hero-action-button" href="#vip">VIP Access</a>
+          <a className="button hero-action-button" href="#vip">VIP Community</a>
           <a className="button hero-action-button" href="#about">Know More</a>
         </div>
       </div>
