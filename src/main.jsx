@@ -18,6 +18,7 @@ function AppRouter() {
       <Suspense fallback={<main className="admin-loading" role="status">Loading page…</main>}>
         <Routes>
           <Route path="/" element={<PublicPage />} />
+          <Route path="/tools" element={<PublicPage />} />
           <Route path="/admin/*" element={<AdminRoutes />} />
           <Route path="*" element={<NotFoundPage />} />
         </Routes>

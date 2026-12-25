@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import { CalculatorTools } from "../components/CalculatorTools.jsx";
 import { SiteFooter, SiteHeader } from "../components/SiteChrome.jsx";
 import { usePublicContent } from "../hooks/usePublicContent.js";
@@ -17,7 +18,19 @@ import {
 export function PublicPage() {
   const { settings, courses, testimonials = [], loading, configured, error } = usePublicContent();
   const [selectedCourseId, setSelectedCourseId] = useState("");
+  const location = useLocation();
   const siteSettings = settings || defaultSiteSettings;
+
+  useEffect(() => {
+    const targetId = location.pathname === "/tools" ? "tools" : location.hash.slice(1);
+    if (!targetId) return;
+
+    const frameId = window.requestAnimationFrame(() => {
+      document.getElementById(targetId)?.scrollIntoView({ block: "start" });
+    });
+
+    return () => window.cancelAnimationFrame(frameId);
+  }, [location.pathname, location.hash]);
 
   return (
     <>

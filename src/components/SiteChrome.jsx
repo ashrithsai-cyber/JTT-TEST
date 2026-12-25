@@ -7,7 +7,7 @@ export function SiteHeader({ settings }) {
     ["Mentor", "#about"],
     ["VIP Access", "#vip"],
     ["Courses", "#courses"],
-    ["Tools", "#tools"],
+    ["Tools", "/tools"],
   ];
 
   useEffect(() => {
@@ -116,7 +116,7 @@ export function SiteFooter({ settings }) {
           <a href="#about">Mentor</a>
           <a href="#vip">VIP access</a>
           <a href="#courses">Courses</a>
-          <a href="#tools">Calculators</a>
+          <a href="/tools">Calculators</a>
         </div>
         <div className="footer-nav">
           <span>COMMUNITY</span>
