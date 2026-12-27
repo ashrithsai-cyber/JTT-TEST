@@ -76,10 +76,8 @@
 
     "seed": {
       // If enabled, seeds the database after migrations during a db reset.
-      "enabled": true,
-      // Specifies an ordered list of seed files to load during db reset.
-      // Supports glob patterns relative to supabase directory: "./seeds/*.sql"
-      "sql_paths": ["./seed.sql"]
+      "enabled": false,
+      "sql_paths": []
     },
 
     "network_restrictions": {
@@ -355,8 +353,8 @@
 
       // Control MFA via App Authenticator (TOTP)
       "totp": {
-        "enroll_enabled": false,
-        "verify_enabled": false
+        "enroll_enabled": true,
+        "verify_enabled": true
       },
 
       // Configure MFA via Phone Messaging
@@ -463,6 +461,12 @@
     // "secrets": {
     //   "secret_key": "env(SECRET_VALUE)"
     // },
+  },
+
+  "functions": {
+    "submit-enquiry": {
+      "verify_jwt": false
+    }
   },
 
   "analytics": {

@@ -4,10 +4,7 @@ import logoImage from "../../assets/traderafroz-logo.png";
 export function SiteHeader({ settings }) {
   const [menuOpen, setMenuOpen] = useState(false);
   const links = [
-    ["Mentor", "#about"],
-    ["VIP Access", "#vip"],
-    ["Courses", "#courses"],
-    ["Tools", "/tools"],
+    ["Student Reviews", "#stories"],
   ];
 
   useEffect(() => {
@@ -31,18 +28,14 @@ export function SiteHeader({ settings }) {
         <div className="header-offer-track">
           {[0, 1, 2, 3].map((copy) => (
             <div className="header-offer-copy" aria-hidden={copy === 1} key={copy}>
-              <span><strong>ONLINE COURSE</strong> — ₹10,000</span>
-              <b aria-hidden="true">✦</b>
-              <span><strong>OFFLINE COURSE</strong> — ₹33,999</span>
-              <b aria-hidden="true">✦</b>
-              <span><strong>Register Now</strong> to get 50% off — Apply Coupon: “CRYPTO”</span>
+              <span>{settings.header_ticker_text}</span>
               <b aria-hidden="true">✦</b>
             </div>
           ))}
         </div>
       </div>
       <nav className="nav shell" aria-label="Main navigation">
-        <a className="brand" href="#home" aria-label="TRADERAFROZ home">
+        <a className="brand" href="#about" aria-label="TRADERAFROZ about">
           <img className="brand-logo" src={logoImage} alt="" />
           <span className="brand-name">TRADERAFROZ</span>
         </a>
@@ -58,7 +51,7 @@ export function SiteHeader({ settings }) {
         </button>
         <div className={`nav-links${menuOpen ? " is-open" : ""}`} id="nav-links">
           {links.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
+            <a className="button nav-review-link" key={href} href={href} onClick={() => setMenuOpen(false)}>{label}</a>
           ))}
           <details className="app-download-menu">
             <summary>Get the app</summary>
@@ -105,7 +98,7 @@ export function SiteFooter({ settings }) {
     <footer className="site-footer">
       <div className="shell footer-main">
         <div className="footer-brand">
-          <a className="brand" href="#home" aria-label="TRADERAFROZ home">
+          <a className="brand" href="#about" aria-label="TRADERAFROZ about">
             <img className="brand-logo" src={logoImage} alt="" />
             <span className="brand-name">TRADERAFROZ</span>
           </a>
@@ -145,7 +138,7 @@ export function SiteFooter({ settings }) {
       </section>
       <div className="shell footer-bottom">
         <span>© {new Date().getFullYear()} TRADERAFROZ. All rights reserved.</span>
-        <a className="back-top" href="#home">Back to top <span aria-hidden="true">↑</span></a>
+        <a className="back-top" href="#about">Back to top <span aria-hidden="true">↑</span></a>
       </div>
     </footer>
   );

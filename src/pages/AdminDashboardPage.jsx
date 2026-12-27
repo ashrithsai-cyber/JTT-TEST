@@ -1,4 +1,4 @@
-import { Fragment, useCallback, useEffect, useMemo, useState } from "react";
+import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowUpRight,
   BookOpen,
@@ -33,7 +33,6 @@ import {
   fetchEnquiries,
   fetchOverview,
   fetchSettings,
-  fetchTestimonials,
   getProfile,
   listMedia,
   saveProfile,
@@ -49,7 +48,6 @@ const navigation = [
   { id: "overview", label: "Overview", icon: LayoutDashboard },
   { id: "website", label: "Website content", icon: Settings },
   { id: "courses", label: "Courses", icon: BookOpen },
-  { id: "testimonials", label: "Testimonials", icon: UsersRound },
   { id: "enquiries", label: "Enquiries", icon: MessageSquareText },
   { id: "media", label: "Media library", icon: FileImage },
   { id: "account", label: "Admin settings", icon: CircleUserRound },
@@ -61,11 +59,6 @@ const blankCourse = {
   fee: "", fee_currency: "USD", format: "online", image_path: "",
   sort_order: 0, is_published: false,
 };
-const blankTestimonial = {
-  student_name: "", review_text: "", photo_path: "",
-  approval_status: "pending", permission_confirmed: false,
-};
-
 function DisplayDate({ value }) {
   if (!value) return "—";
   return new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date(value));
@@ -97,7 +90,7 @@ function OverviewModule({ data }) {
       </div>
       <section className="admin-panel">
         <div className="admin-panel-heading">
-          <div><h2>Recent enquiries</h2><p>Latest messages received from the website.</p></div>
+          <div><h2>Recent enquiries</h2><p>Latest messages from the Start a conversation form.</p></div>
           <span className="admin-live-tag"><i></i> Live data</span>
         </div>
         {data?.recentEnquiries?.length ? (
@@ -114,7 +107,7 @@ function OverviewModule({ data }) {
               ))}</tbody>
             </table>
           </div>
-        ) : <EmptyState title="No enquiries yet">New website enquiries will be listed here.</EmptyState>}
+        ) : <EmptyState title="No enquiries yet">New messages from the Start a conversation form will be listed here.</EmptyState>}
       </section>
       <p className="admin-footnote">Counts and recent activity are read directly from Supabase; no sample statistics are displayed.</p>
     </div>
@@ -131,6 +124,7 @@ function WebsiteModule({ settings, onSave, busy }) {
       for (const key of ["contact_email", "whatsapp_url", "instagram_url"]) {
         if (!values[key].trim()) values[key] = null;
       }
+      values.header_ticker_text = values.header_ticker_text.trim();
       onSave({
         ...values,
         id: "main",
@@ -144,6 +138,7 @@ function WebsiteModule({ settings, onSave, busy }) {
         <label>Hero heading<input name="hero_heading" defaultValue={content.hero_heading} required maxLength={100} /></label>
         <label>Hero highlighted heading<input name="hero_heading_accent" defaultValue={content.hero_heading_accent} required maxLength={100} /></label>
         <label className="span-all">Hero description<textarea name="hero_description" defaultValue={content.hero_description} required minLength={20} maxLength={500} rows="3" /></label>
+        <label className="span-all">Header scrolling text<textarea name="header_ticker_text" defaultValue={content.header_ticker_text} required maxLength={500} rows="2" /></label>
         <label>About heading<input name="about_heading" defaultValue={content.about_heading} required maxLength={140} /></label>
         <label>Profile image path<input name="profile_image_path" defaultValue={content.profile_image_path || ""} placeholder="profiles/filename.webp" /></label>
         <label className="span-all">About introduction<textarea name="about_intro" defaultValue={content.about_intro} required maxLength={500} rows="3" /></label>
@@ -222,8 +217,14 @@ function CoursePricingForm({ settings, onSave, busy }) {
     const form = event.currentTarget;
     const values = Object.fromEntries(new FormData(form).entries());
     const linkFields = ["online_course_enquiry_url", "offline_course_enquiry_url"];
+    const labelFields = ["online_course_enquiry_label", "offline_course_enquiry_label"];
 
     for (const field of linkFields) values[field] = values[field].trim();
+    for (const field of labelFields) values[field] = values[field].trim();
+    if (labelFields.some((field) => !values[field] || values[field].length > 80)) {
+      setLinkError("Enter button text between 1 and 80 characters for both course buttons.");
+      return;
+    }
     if (linkFields.some((field) => !isCourseEnquiryLink(values[field]))) {
       setLinkError("Use a full http(s) URL or an in-page link such as #contact.");
       return;
@@ -255,7 +256,8 @@ function CoursePricingForm({ settings, onSave, busy }) {
           <label>List price (INR)<input name="online_course_list_price" type="number" min="0" step="0.01" defaultValue={content.online_course_list_price} required /></label>
           <label>Offer price (INR)<input name="online_course_offer_price" type="number" min="0" step="0.01" defaultValue={content.online_course_offer_price} required /></label>
           <label>Coupon code<input name="online_course_coupon" defaultValue={content.online_course_coupon} required maxLength={32} /></label>
-          <label>“Enquire about this course” link<input name="online_course_enquiry_url" defaultValue={content.online_course_enquiry_url} required maxLength={2048} placeholder="#contact or https://..." /></label>
+          <label>Enquiry button text<input name="online_course_enquiry_label" defaultValue={content.online_course_enquiry_label} required maxLength={80} /></label>
+          <label>Enquiry button link<input name="online_course_enquiry_url" defaultValue={content.online_course_enquiry_url} required maxLength={2048} placeholder="#contact or https://..." /></label>
         </div>
       </fieldset>
       <fieldset className="admin-form-fieldset">
@@ -264,7 +266,8 @@ function CoursePricingForm({ settings, onSave, busy }) {
           <label>List price (INR)<input name="offline_course_list_price" type="number" min="0" step="0.01" defaultValue={content.offline_course_list_price} required /></label>
           <label>Offer price (INR)<input name="offline_course_offer_price" type="number" min="0" step="0.01" defaultValue={content.offline_course_offer_price} required /></label>
           <label>Coupon code<input name="offline_course_coupon" defaultValue={content.offline_course_coupon} required maxLength={32} /></label>
-          <label>“Enquire about this course” link<input name="offline_course_enquiry_url" defaultValue={content.offline_course_enquiry_url} required maxLength={2048} placeholder="#contact or https://..." /></label>
+          <label>Enquiry button text<input name="offline_course_enquiry_label" defaultValue={content.offline_course_enquiry_label} required maxLength={80} /></label>
+          <label>Enquiry button link<input name="offline_course_enquiry_url" defaultValue={content.offline_course_enquiry_url} required maxLength={2048} placeholder="#contact or https://..." /></label>
         </div>
       </fieldset>
       {linkError && <p className="admin-alert" role="alert">{linkError}</p>}
@@ -308,70 +311,6 @@ function CoursesModule({ data, onSave, onDelete, onPricingSave, busy }) {
   );
 }
 
-function TestimonialForm({ initial, onSave, busy, onCancel }) {
-  const [values, setValues] = useState(initial || blankTestimonial);
-  useEffect(() => setValues(initial || blankTestimonial), [initial]);
-  function update(event) {
-    const { name, value, checked, type } = event.target;
-    setValues((current) => ({ ...current, [name]: type === "checkbox" ? checked : value }));
-  }
-  return (
-    <form className="admin-panel admin-form editor-form" onSubmit={(event) => {
-      event.preventDefault();
-      onSave({
-        ...(values.id ? { id: values.id } : {}),
-        student_name: values.student_name.trim(),
-        review_text: values.review_text.trim(),
-        photo_path: values.photo_path.trim(),
-        approval_status: values.approval_status,
-        permission_confirmed: Boolean(values.permission_confirmed),
-      });
-    }}>
-      <div className="admin-panel-heading"><div><h2>{values.id ? "Edit testimonial" : "Add testimonial"}</h2><p>Publish only genuine feedback shared with permission.</p></div>{values.id && <button className="admin-icon-button" type="button" aria-label="Cancel edit" onClick={onCancel}><X size={17} /></button>}</div>
-      <div className="admin-form-grid">
-        <label>Student name<input name="student_name" value={values.student_name} onChange={update} required maxLength={100} /></label>
-        <label>Photo path<input name="photo_path" value={values.photo_path || ""} onChange={update} placeholder="testimonials/filename.webp" /></label>
-        <label className="span-all">Review<textarea name="review_text" value={values.review_text} onChange={update} required minLength={10} maxLength={1500} rows="4" /></label>
-        <label>Status<select name="approval_status" value={values.approval_status} onChange={update}><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option></select></label>
-        <label className="admin-checkbox"><input name="permission_confirmed" type="checkbox" checked={Boolean(values.permission_confirmed)} onChange={update} /> Permission to publish confirmed</label>
-      </div>
-      <div className="admin-form-actions"><button className="admin-button" disabled={busy}><Save size={16} />{busy ? "Saving…" : "Save testimonial"}</button></div>
-    </form>
-  );
-}
-
-function TestimonialsModule({ testimonials, onSave, onDelete, busy }) {
-  const [editing, setEditing] = useState(null);
-  const rows = testimonials || [];
-  const selected = rows.find((item) => item.id === editing) || null;
-  return (
-    <div className="admin-module">
-      {editing === "new" || selected
-        ? <TestimonialForm key={editing} initial={selected} busy={busy} onCancel={() => setEditing(null)} onSave={(row) => onSave(row, () => setEditing(null))} />
-        : <div className="admin-panel-heading admin-add-row"><div><h2>Student testimonials</h2><p>Only approved, permission-confirmed reviews appear publicly.</p></div><button className="admin-button" onClick={() => setEditing("new")}><Plus size={16} />Add testimonial</button></div>}
-      {rows.length ? (
-        <div className="admin-panel admin-table-wrap">
-          <table>
-            <thead><tr><th>Student</th><th>Review</th><th>Permission</th><th>Status</th><th>Actions</th></tr></thead>
-            <tbody>{rows.map((item) => (
-              <tr key={item.id}>
-                <td><strong>{item.student_name}</strong><small><DisplayDate value={item.created_at} /></small></td>
-                <td className="admin-message-cell">{item.review_text}</td>
-                <td>{item.permission_confirmed ? "Confirmed" : "Not confirmed"}</td>
-                <td><StatusBadge>{item.approval_status}</StatusBadge></td>
-                <td className="admin-row-actions">
-                  <button className="admin-icon-button" aria-label={`Edit review by ${item.student_name}`} onClick={() => setEditing(item.id)}><Pencil size={15} /></button>
-                  <button className="admin-icon-button danger" aria-label={`Delete review by ${item.student_name}`} onClick={() => onDelete("testimonials", item.id, item.student_name)}><Trash2 size={15} /></button>
-                </td>
-              </tr>
-            ))}</tbody>
-          </table>
-        </div>
-      ) : <div className="admin-panel"><EmptyState title="No testimonials yet">Add genuine student feedback only after you have permission to publish it.</EmptyState></div>}
-    </div>
-  );
-}
-
 function EnquiriesModule({ enquiries, onStatus, onDelete, busy }) {
   const [query, setQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState("all");
@@ -392,7 +331,7 @@ function EnquiriesModule({ enquiries, onStatus, onDelete, busy }) {
       <div className="admin-panel-heading">
         <div>
           <h2>Website enquiries</h2>
-          <p>{allRows.length} total · {counts.new} new · {counts.contacted} contacted · {counts.closed} closed</p>
+          <p>Start a conversation submissions · {allRows.length} total · {counts.new} new · {counts.contacted} contacted · {counts.closed} closed</p>
         </div>
         <div className="admin-enquiry-tools">
           <label className="admin-enquiry-filter">
@@ -549,7 +488,6 @@ function loadModule(id, userId) {
     case "website": return fetchSettings();
     case "courses": return Promise.all([fetchCourses(), fetchSettings()])
       .then(([courses, settings]) => ({ courses, settings }));
-    case "testimonials": return fetchTestimonials();
     case "enquiries": return fetchEnquiries();
     case "media": return listMedia();
     case "account": return getProfile(userId);
@@ -567,19 +505,24 @@ export function AdminDashboardPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
   const [refresh, setRefresh] = useState(0);
+  const activeLoadRequest = useRef(0);
 
   const reload = useCallback(async () => {
+    const requestId = activeLoadRequest.current + 1;
+    activeLoadRequest.current = requestId;
     setLoading(true);
     setError("");
     setData(null);
     try {
       const result = await loadModule(active, session.user.id);
-      setData(result);
+      if (activeLoadRequest.current === requestId) setData(result);
     } catch (loadError) {
-      setData(null);
-      setError(loadError.message || `Could not load ${labels[active].toLowerCase()}.`);
+      if (activeLoadRequest.current === requestId) {
+        setData(null);
+        setError(loadError.message || `Could not load ${labels[active].toLowerCase()}.`);
+      }
     } finally {
-      setLoading(false);
+      if (activeLoadRequest.current === requestId) setLoading(false);
     }
   }, [active, refresh, session.user.id]);
 
@@ -640,11 +583,6 @@ export function AdminDashboardPage() {
           onDelete={deleteEntity}
           onPricingSave={(values) => perform(() => saveSettings(values), "Course settings saved.")} />
       );
-      case "testimonials": return (
-        <TestimonialsModule testimonials={data} busy={busy}
-          onSave={(row, afterSave) => saveEntity("testimonials", row, afterSave)}
-          onDelete={deleteEntity} />
-      );
       case "enquiries": return (
         <EnquiriesModule enquiries={data} busy={busy}
           onStatus={(id, status) => perform(() => updateEnquiryStatus(id, status), "Enquiry status updated.")}
@@ -672,7 +610,14 @@ export function AdminDashboardPage() {
         <span className="admin-nav-label">WORKSPACE</span>
         <nav aria-label="Admin sections">
           {navigation.map(({ id, label, icon: Icon }) => (
-            <button key={id} className={active === id ? "active" : ""} onClick={() => { setActive(id); setError(""); setNotice(""); }}>
+            <button key={id} className={active === id ? "active" : ""} onClick={() => {
+              activeLoadRequest.current += 1;
+              setActive(id);
+              setData(null);
+              setLoading(true);
+              setError("");
+              setNotice("");
+            }}>
               <Icon size={17} /><span>{label}</span>{active === id && <span className="admin-nav-indicator"></span>}
             </button>
           ))}

@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { BookOpen, ChartNoAxesCombined, Clock3, Radio, UsersRound } from "lucide-react";
+import { TurnstileWidget } from "../components/TurnstileWidget.jsx";
 import { createEnquiry, getPublicMediaUrl } from "../services/publicContent.js";
 import profileImage from "../../assets/IMG_3299.jpg";
-import vipImage from "../../assets/vip.PNG";
+import aboutImage from "../../assets/IMG_2156.webp";
+import vipImage from "../../assets/vip.webp";
 
 const heroImageModules = import.meta.glob("../../assets/hero/hero*.jpeg", {
   eager: true,
@@ -102,12 +104,22 @@ export function HeroSection({ settings }) {
 }
 
 export function AboutSection({ settings }) {
+  const [showSecondPhoto, setShowSecondPhoto] = useState(false);
   const image = getPublicMediaUrl(settings.profile_image_path) || profileImage;
   const previousHeadings = ["Make the market make more sense.", "Built by a trader."];
   const aboutHeading = previousHeadings.includes(settings.about_heading)
     ? "Trade with purpose."
     : settings.about_heading;
   const markets = ["Indian equities", "Stock options", "Forex", "Cryptocurrency", "Commodities"];
+
+  useEffect(() => {
+    const intervalId = window.setInterval(() => {
+      setShowSecondPhoto((showSecond) => !showSecond);
+    }, 5000);
+
+    return () => window.clearInterval(intervalId);
+  }, []);
+
   return (
     <section className="section section-about" id="about">
       <div className="shell about-grid">
@@ -117,12 +129,21 @@ export function AboutSection({ settings }) {
         </div>
         <div className="about-content">
           <div className="about-lower">
-            <div className="about-photo">
-              <img
-                src={image}
-                alt="Portrait of the mentor"
-                loading="lazy"
-              />
+            <div className={`about-photo${showSecondPhoto ? " is-flipped" : ""}`}>
+              <div className="about-photo-flipper">
+                <img
+                  src={image}
+                  alt={showSecondPhoto ? "" : "Portrait of the mentor"}
+                  aria-hidden={showSecondPhoto}
+                  loading="lazy"
+                />
+                <img
+                  src={aboutImage}
+                  alt={showSecondPhoto ? "Portrait of the mentor" : ""}
+                  aria-hidden={!showSecondPhoto}
+                  loading="lazy"
+                />
+              </div>
             </div>
             <div className="about-profile-copy">
               <p className="eyebrow">FULL-TIME TRADER · TRADING MENTOR</p>
@@ -139,10 +160,13 @@ export function AboutSection({ settings }) {
                 <div><strong>Process first</strong><span>Skills, discipline, risk</span></div>
               </div>
               <div className="about-actions">
-                <a className="about-cta-primary" href="#contact">Ask about mentorship <span aria-hidden="true">→</span></a>
+                <a className="about-cta-primary" href={settings.whatsapp_url} target="_blank" rel="noreferrer">
+                  Talk with Mentor <span aria-hidden="true">→</span>
+                </a>
               </div>
             </div>
           </div>
+          <LandingActionsSection />
           <div className="about-philosophy" id="about-philosophy">
             <div className="about-philosophy-heading">
               <div>
@@ -162,6 +186,28 @@ export function AboutSection({ settings }) {
         </div>
       </div>
     </section>
+  );
+}
+
+export function LandingActionsSection() {
+  const actions = [
+    { label: "ONLINE MENTORSHIP", href: "#course-online", id: "online-mentorship" },
+    { label: "VIP COMMUNITY", href: "#vip", id: "vip-community" },
+    { label: "OFFLINE MENTORSHIP", href: "#course-offline", id: "offline-mentorship" },
+    { label: "FOREX CALCULATOR", href: "/tools", id: "forex-calculator" },
+  ];
+
+  return (
+    <nav className="landing-actions" aria-label="Explore programs and tools">
+      <div className="shell landing-actions-grid">
+        {actions.map((action) => (
+          <a className="button button-gold landing-action-button" href={action.href} id={action.id} key={action.id}>
+            <span>{action.label}</span>
+            <b aria-hidden="true">→</b>
+          </a>
+        ))}
+      </div>
+    </nav>
   );
 }
 
@@ -225,34 +271,22 @@ const vipFeatures = [
 
 export function VipAccessSection() {
   const joinDialogRef = useRef(null);
+  const moreDialogRef = useRef(null);
 
   return (
     <section className="section vip-section" id="vip">
       <div className="shell">
-        <div className="vip-heading">
-          <div>
-            <h2>WHY TRADERS CHOOSE <em>VIP</em></h2>
+        <div className="vip-community-box vip-footer">
+          <div className="vip-community-heading">
+            <h2>VIP COMMUNITY</h2>
+            <button
+              className="vip-know-more"
+              type="button"
+              onClick={() => moreDialogRef.current?.showModal()}
+            >
+              Know More <span aria-hidden="true">→</span>
+            </button>
           </div>
-          <p>Six features. One process.<br />Make decisions with more context.</p>
-        </div>
-        <div className="vip-showcase">
-          <ul className="vip-feature-list">
-            {vipFeatures.map(({ icon: Icon, title, description }) => (
-              <li className="vip-feature-point" key={title}>
-                <span className="vip-feature-icon"><Icon size={17} aria-hidden="true" /></span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{description}</p>
-                </div>
-              </li>
-            ))}
-          </ul>
-          <div className="vip-phone-frame">
-            <span className="vip-phone-speaker" aria-hidden="true"></span>
-            <img src={vipImage} alt="VIP trading community chat displayed on a phone" loading="lazy" />
-          </div>
-        </div>
-        <div className="vip-footer">
           <div className="vip-access-details" id="vip-access">
             <strong>How to get access</strong>
             <ol className="vip-access-steps">
@@ -278,6 +312,43 @@ export function VipAccessSection() {
           </div>
         </div>
       </div>
+      <dialog
+        className="vip-more-dialog"
+        ref={moreDialogRef}
+        aria-labelledby="vip-more-title"
+        aria-describedby="vip-more-intro"
+      >
+        <div className="vip-more-layout">
+          <div className="vip-more-image">
+            <img src={vipImage} alt="Inside the VIP trading community" loading="lazy" />
+          </div>
+          <div className="vip-more-content">
+            <div className="vip-dialog-header">
+              <div>
+                <p className="vip-dialog-eyebrow">VIP COMMUNITY</p>
+                <h2 id="vip-more-title">Learn, Analyse &amp; Trade</h2>
+              </div>
+              <form method="dialog">
+                <button className="vip-dialog-close" type="submit" aria-label="Close VIP community details">×</button>
+              </form>
+            </div>
+            <p className="vip-dialog-intro" id="vip-more-intro">
+              Follow the market with structured context and a community focused on disciplined decisions.
+            </p>
+            <ul className="vip-more-list">
+              {vipFeatures.map(({ icon: Icon, title, description }) => (
+                <li key={title}>
+                  <span className="vip-feature-icon"><Icon size={17} aria-hidden="true" /></span>
+                  <div>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </dialog>
       <dialog className="vip-join-dialog" ref={joinDialogRef} aria-labelledby="vip-join-title" aria-describedby="vip-join-intro">
         <div className="vip-dialog-content">
           <div className="vip-dialog-header">
@@ -479,14 +550,17 @@ function formatRupees(value) {
 }
 
 export function CourseSelectionSection({ settings }) {
-  const [showCompleteCurriculum, setShowCompleteCurriculum] = useState(false);
+  const onlineDialogRef = useRef(null);
+  const offlineDialogRef = useRef(null);
   const courses = courseFormats.map((course) => {
-    const listPrice = course.key === "online_course" ? 10000 : 33999;
+    const listPrice = Number(settings[`${course.key}_list_price`]);
     return {
       ...course,
       listPrice,
-      offerPrice: listPrice,
-      enquiryUrl: settings[`${course.key}_enquiry_url`],
+      offerPrice: Number(settings[`${course.key}_offer_price`]),
+      coupon: settings[`${course.key}_coupon`] || "",
+      enquiryLabel: settings[`${course.key}_enquiry_label`] || "Enquire about this course",
+      enquiryUrl: settings[`${course.key}_enquiry_url`] || "#contact",
       externalLink: /^https?:\/\//i.test(settings[`${course.key}_enquiry_url`]),
     };
   });
@@ -503,41 +577,6 @@ export function CourseSelectionSection({ settings }) {
           </p>
         </header>
         <div className="course-selection-layout">
-          <div className="course-curriculum-box">
-            <header className="course-curriculum-heading">
-              <p className="course-plan-label curriculum-plan-label"><span>FULL CURRICULUM</span><strong>8 MODULES</strong></p>
-              <h3>Everything you need to build your trading foundation.</h3>
-              <p>A structured path from market basics to live-trading practice.</p>
-            </header>
-            <div className="course-curriculum-paths">
-              {courseTracks.map((track) => (
-                <section className="course-track-group" key={track.range}>
-                  <header className="course-track-heading">
-                    <p>LEARNING PATH · MODULES {track.range}</p>
-                    <h4>{track.title}</h4>
-                    <span>{track.description}</span>
-                  </header>
-                  {showCompleteCurriculum && track.modules.map((module) => (
-                    <details className="course-module" key={module.number}>
-                      <summary><span>{module.number}</span>{module.title}</summary>
-                      <ul>
-                        {module.topics.map((topic) => <li key={topic}>{topic}</li>)}
-                      </ul>
-                    </details>
-                  ))}
-                </section>
-              ))}
-            </div>
-            <button
-              className="course-curriculum-more"
-              type="button"
-              aria-expanded={showCompleteCurriculum}
-              onClick={() => setShowCompleteCurriculum((visible) => !visible)}
-            >
-              {showCompleteCurriculum ? "Show less" : "Know more"}
-              <span aria-hidden="true">{showCompleteCurriculum ? "↑" : "↓"}</span>
-            </button>
-          </div>
           <aside className="course-pricing-column" aria-label="Online and offline course fees">
             <header className="course-pricing-heading">
               <p className="course-plan-label">COURSE FORMATS</p>
@@ -546,13 +585,33 @@ export function CourseSelectionSection({ settings }) {
             {courses.map((course) => (
               <article
                 className={`course-price-card${course.featured ? " course-price-card-featured" : ""}`}
+                id={course.key === "online_course" ? "course-online" : "course-offline"}
                 key={course.name}
               >
                 <div className="course-price-main">
                   <div className="course-price-summary-card">
                     <p className="course-price-name">{course.name}</p>
+                    {course.listPrice > course.offerPrice && (
+                      <p className="course-list-price">{formatRupees(course.listPrice)}</p>
+                    )}
                     <p className="course-offer-price">{formatRupees(course.offerPrice)}</p>
                     <p className="course-discount-label">Course price</p>
+                    {course.coupon && (
+                      <div className="course-coupon">
+                        <span>COUPON CODE</span>
+                        <strong>{course.coupon}</strong>
+                      </div>
+                    )}
+                    <button
+                      className="course-card-know-more"
+                      type="button"
+                      onClick={() => (course.key === "online_course"
+                        ? onlineDialogRef
+                        : offlineDialogRef
+                      ).current?.showModal()}
+                    >
+                      Know More <span aria-hidden="true">→</span>
+                    </button>
                   </div>
                   <div className="course-price-inclusions">
                     <p className="course-inclusions-label">WHAT'S INCLUDED</p>
@@ -573,12 +632,80 @@ export function CourseSelectionSection({ settings }) {
                     target={course.externalLink ? "_blank" : undefined}
                     rel={course.externalLink ? "noopener noreferrer" : undefined}
                   >
-                    Enquire about this course <span aria-hidden="true">→</span>
+                    {course.enquiryLabel} <span aria-hidden="true">→</span>
                   </a>
                 </div>
               </article>
             ))}
           </aside>
+          <dialog
+            className="course-curriculum-dialog"
+            ref={onlineDialogRef}
+            aria-labelledby="online-curriculum-title"
+          >
+            <div className="course-dialog-content">
+              <div className="course-dialog-header">
+                <div>
+                  <p>ONLINE COURSE · 8 MODULES</p>
+                  <h2 id="online-curriculum-title">Everything you need to build your trading foundation.</h2>
+                </div>
+                <form method="dialog">
+                  <button type="submit" aria-label="Close online course curriculum">×</button>
+                </form>
+              </div>
+              {courseTracks.map((track) => (
+                <section className="course-dialog-track" key={track.range}>
+                  <header>
+                    <p>MODULES {track.range}</p>
+                    <h3>{track.title}</h3>
+                    <span>{track.description}</span>
+                  </header>
+                  {track.modules.map((module) => (
+                    <details key={module.number}>
+                      <summary><span>{module.number}</span>{module.title}</summary>
+                      <ul>
+                        {module.topics.map((topic) => <li key={topic}>{topic}</li>)}
+                      </ul>
+                    </details>
+                  ))}
+                </section>
+              ))}
+            </div>
+          </dialog>
+          <dialog
+            className="course-curriculum-dialog"
+            ref={offlineDialogRef}
+            aria-labelledby="offline-curriculum-title"
+          >
+            <div className="course-dialog-content">
+              <div className="course-dialog-header">
+                <div>
+                  <p>OFFLINE COURSE · 8 MODULES</p>
+                  <h2 id="offline-curriculum-title">Everything you need to build your trading foundation.</h2>
+                </div>
+                <form method="dialog">
+                  <button type="submit" aria-label="Close offline course curriculum">×</button>
+                </form>
+              </div>
+              {courseTracks.map((track) => (
+                <section className="course-dialog-track" key={track.range}>
+                  <header>
+                    <p>MODULES {track.range}</p>
+                    <h3>{track.title}</h3>
+                    <span>{track.description}</span>
+                  </header>
+                  {track.modules.map((module) => (
+                    <details key={module.number}>
+                      <summary><span>{module.number}</span>{module.title}</summary>
+                      <ul>
+                        {module.topics.map((topic) => <li key={topic}>{topic}</li>)}
+                      </ul>
+                    </details>
+                  ))}
+                </section>
+              ))}
+            </div>
+          </dialog>
         </div>
         <div className="course-mentorship-benefits">
           <div className="course-benefits-heading">
@@ -677,7 +804,6 @@ export function TestimonialsSection({ testimonials }) {
             autoPlay
             preload="none"
             playsInline
-            preload="metadata"
           />
         )}
       </dialog>
@@ -688,6 +814,10 @@ export function TestimonialsSection({ testimonials }) {
 export function ContactSection({ settings, courses, selectedCourseId, onCourseChange, configured }) {
   const [status, setStatus] = useState({ message: "", error: false });
   const [submitting, setSubmitting] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileError, setTurnstileError] = useState("");
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY?.trim() || "";
 
   async function handleSubmit(event) {
     event.preventDefault();
@@ -701,7 +831,7 @@ export function ContactSection({ settings, courses, selectedCourseId, onCourseCh
         email: form.elements.email.value,
         message: form.elements.message.value,
         courseId: form.elements.courseId.value,
-      });
+      }, turnstileToken);
       form.reset();
       onCourseChange("");
       setStatus({ message: "Thanks — your enquiry has been received.", error: false });
@@ -709,6 +839,8 @@ export function ContactSection({ settings, courses, selectedCourseId, onCourseCh
       setStatus({ message: error.message || "Your enquiry could not be submitted. Please try again.", error: true });
     } finally {
       setSubmitting(false);
+      setTurnstileToken("");
+      setTurnstileResetKey((current) => current + 1);
     }
   }
 
@@ -744,13 +876,31 @@ export function ContactSection({ settings, courses, selectedCourseId, onCourseCh
             </select>
           </label>
           <label>What would you like to learn?<textarea name="message" rows="4" placeholder="A little about what you’re looking for..." required minLength={10} maxLength={1200}></textarea></label>
-          <button className="button button-gold form-submit" type="submit" disabled={!configured || submitting}>
+          {configured && turnstileSiteKey
+            ? <TurnstileWidget
+                key={turnstileResetKey}
+                siteKey={turnstileSiteKey}
+                resetKey={turnstileResetKey}
+                onToken={setTurnstileToken}
+                onError={setTurnstileError}
+              />
+            : <p className="form-note is-error" role="status">
+                {!configured
+                  ? "Enquiry submission becomes available after Supabase is configured."
+                  : "Enquiry submission requires anti-spam verification to be configured."}
+              </p>}
+          {turnstileError && <p className="form-note is-error" role="alert">{turnstileError}</p>}
+          <button className="button button-gold form-submit" type="submit" disabled={!configured || !turnstileSiteKey || !turnstileToken || submitting}>
             {submitting ? "Sending…" : "Send enquiry"} <span aria-hidden="true">↗</span>
           </button>
           <p className={`form-note${status.error ? " is-error" : status.message ? " is-success" : ""}`} role={status.error ? "alert" : "status"}>
             {status.message || (!configured
-              ? "Enquiry submission becomes available after Supabase is configured."
-              : "Your details are sent securely to the site administrator.")}
+              ? "Connect the development Supabase project to submit enquiries."
+              : !turnstileSiteKey
+                ? "Configure the Turnstile site key to enable enquiries."
+                : turnstileToken
+                  ? "Your details will be sent securely after verification."
+                  : "Complete anti-spam verification to send your enquiry.")}
           </p>
         </form>
       </div>

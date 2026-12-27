@@ -9,7 +9,6 @@ import {
   ContactSection,
   CourseSelectionSection,
   ForexTableSection,
-  HeroSection,
   PhilosophySection,
   TestimonialsSection,
   VipAccessSection,
@@ -22,7 +21,9 @@ export function PublicPage() {
   const siteSettings = settings || defaultSiteSettings;
 
   useEffect(() => {
-    const targetId = location.pathname === "/tools" ? "tools" : location.hash.slice(1);
+    const targetId = location.pathname === "/tools"
+      ? "tools"
+      : location.hash.slice(1) || "about";
     if (!targetId) return;
 
     const frameId = window.requestAnimationFrame(() => {
@@ -38,7 +39,6 @@ export function PublicPage() {
       <SiteHeader settings={siteSettings} />
       {error && <p className="site-alert" role="alert">Live website content could not be refreshed: {error}</p>}
       <main id="main">
-        <HeroSection settings={siteSettings} />
         <AboutSection settings={siteSettings} />
         <ForexTableSection />
         <VipAccessSection />

@@ -1,4 +1,5 @@
 import { defaultSiteSettings } from "../lib/siteDefaults.js";
+import { normalizeEnquiry } from "../lib/enquiryValidation.js";
 import { publicSupabase } from "../lib/supabase.js";
 
 export async function fetchPublicContent() {
@@ -48,13 +49,12 @@ export function getPublicMediaUrl(path) {
   return data.publicUrl;
 }
 
-export async function createEnquiry(enquiry) {
+export async function createEnquiry(enquiry, turnstileToken) {
   if (!publicSupabase) throw new Error("Supabase is not configured. Enquiries cannot be submitted yet.");
-  const { error } = await publicSupabase.from("enquiries").insert({
-    name: enquiry.name.trim(),
-    email: enquiry.email.trim().toLowerCase(),
-    message: enquiry.message.trim(),
-    course_id: enquiry.courseId || null,
+  const normalized = normalizeEnquiry(enquiry);
+  if (!turnstileToken) throw new Error("Complete the anti-spam verification and try again.");
+  const { error } = await publicSupabase.functions.invoke("submit-enquiry", {
+    body: { ...normalized, turnstileToken },
   });
   if (error) throw error;
 }
