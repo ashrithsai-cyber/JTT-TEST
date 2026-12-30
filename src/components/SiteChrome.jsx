@@ -57,7 +57,13 @@ export function SiteHeader({ settings }) {
             <summary>Get the app</summary>
             <div className="app-download-options">
               <a href="https://play.google.com/store/apps/details?id=co.hodor.lmnbb" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>Android</a>
-              <a href="https://apps.apple.com/in/app/myinstitute/id1472483563" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>iOS</a>
+              <div className="app-download-ios-option">
+                <a href="https://apps.apple.com/in/app/myinstitute/id1472483563" target="_blank" rel="noreferrer" onClick={() => setMenuOpen(false)}>iOS</a>
+                <span className="app-download-org-code">
+                  <span className="app-download-org-code-label">Organization code</span>
+                  <code>bhneic</code>
+                </span>
+              </div>
             </div>
           </details>
           <div className="header-socials" aria-label="Social contact">
