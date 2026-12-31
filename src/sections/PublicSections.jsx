@@ -270,7 +270,6 @@ const vipFeatures = [
 ];
 
 export function VipAccessSection() {
-  const joinDialogRef = useRef(null);
   const moreDialogRef = useRef(null);
 
   return (
@@ -290,25 +289,36 @@ export function VipAccessSection() {
           <div className="vip-access-details" id="vip-access">
             <strong>How to get access</strong>
             <ol className="vip-access-steps">
-              <li><span>01</span><p>Sign up using our referral link.</p></li>
-              <li><span>02</span><p>Deposit at least $100 with the referred broker.</p></li>
-              <li><span>03</span><p>Contact us to request VIP group access.</p></li>
+              <li>
+                <span>Step 1</span>
+                <p>
+                  Sign up using our referral link.
+                  <a className="vip-access-step-button" href="https://my.xs.com/links/go/4501" target="_blank" rel="noreferrer">
+                    Create an account <span aria-hidden="true">↗</span>
+                  </a>
+                </p>
+              </li>
+              <li>
+                <span>Step 2</span>
+                <p>
+                  Complete KYC and deposit at least $100 with the referred broker.
+                  <a className="vip-access-step-help" href="https://youtu.be/JeReifwH1U4?si=XzUn3nzsh82PjD48" target="_blank" rel="noreferrer">
+                    Watch the guide <span aria-hidden="true">↗</span>
+                  </a>
+                </p>
+              </li>
+              <li>
+                <span>Step 3</span>
+                <p>
+                  Submit your details to request VIP group access.
+                  <a className="vip-access-step-button" href="https://forms.gle/NfrYtrgXoszmbrrx5" target="_blank" rel="noreferrer">
+                    Fill the Google Form <span aria-hidden="true">↗</span>
+                  </a>
+                </p>
+              </li>
             </ol>
             <p className="vip-access-terms">Broker terms and verification may apply.</p>
             <small>Analysis and trade discussions are for educational purposes only. Trading involves risk; outcomes are not guaranteed.</small>
-          </div>
-          <div className="vip-actions">
-            <button className="vip-cta-primary" type="button" onClick={() => joinDialogRef.current?.showModal()}>
-              Create account <span aria-hidden="true">→</span>
-            </button>
-            <a
-              className="vip-access-submit"
-              href="https://forms.gle/NfrYtrgXoszmbrrx5"
-              target="_blank"
-              rel="noreferrer"
-            >
-              Submit your details <span aria-hidden="true">Open form ↗</span>
-            </a>
           </div>
         </div>
       </div>
@@ -347,38 +357,6 @@ export function VipAccessSection() {
               ))}
             </ul>
           </div>
-        </div>
-      </dialog>
-      <dialog className="vip-join-dialog" ref={joinDialogRef} aria-labelledby="vip-join-title" aria-describedby="vip-join-intro">
-        <div className="vip-dialog-content">
-          <div className="vip-dialog-header">
-            <div>
-              <p className="vip-dialog-eyebrow">VIP COMMUNITY ACCESS</p>
-              <h2 id="vip-join-title">How to Join</h2>
-            </div>
-            <form method="dialog">
-              <button className="vip-dialog-close" type="submit" aria-label="Close instructions">×</button>
-            </form>
-          </div>
-          <p className="vip-dialog-intro" id="vip-join-intro">Complete these steps to request access to the VIP community.</p>
-          <ol className="vip-join-steps">
-            <li>
-              <span>01</span>
-              <p>Open your XS Trading Account <a href="https://my.xs.com/links/go/4501" target="_blank" rel="noreferrer">Open account <span aria-hidden="true">↗</span></a></p>
-            </li>
-            <li><span>02</span><p>Complete your KYC verification.</p></li>
-            <li><span>03</span><p>Deposit a minimum of $100.</p></li>
-            <li>
-              <span>04</span>
-              <p>Submit your details <a href="https://forms.gle/NfrYtrgXoszmbrrx5" target="_blank" rel="noreferrer">Open form <span aria-hidden="true">↗</span></a></p>
-            </li>
-          </ol>
-          <div className="vip-dialog-help">
-            <h3>Need Help?</h3>
-            <p>If you face any issues while creating your account, completing KYC, or making your deposit, watch this step-by-step guide:</p>
-            <a href="https://youtu.be/JeReifwH1U4?si=XzUn3nzsh82PjD48" target="_blank" rel="noreferrer">Watch the step-by-step guide <span aria-hidden="true">↗</span></a>
-          </div>
-          <p className="vip-dialog-note"><strong>Note:</strong> This community is exclusively for traders who complete the above process.</p>
         </div>
       </dialog>
     </section>
