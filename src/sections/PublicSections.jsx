@@ -302,7 +302,7 @@ export function VipAccessSection() {
                 <span>Step 2</span>
                 <p>
                   Complete KYC and deposit at least $100 with the referred broker.
-                  <a className="vip-access-step-help" href="https://youtu.be/JeReifwH1U4?si=XzUn3nzsh82PjD48" target="_blank" rel="noreferrer">
+                  <a className="vip-access-step-button" href="https://youtu.be/JeReifwH1U4?si=XzUn3nzsh82PjD48" target="_blank" rel="noreferrer">
                     Watch the guide <span aria-hidden="true">↗</span>
                   </a>
                 </p>
@@ -312,7 +312,7 @@ export function VipAccessSection() {
                 <p>
                   Submit your details to request VIP group access.
                   <a className="vip-access-step-button" href="https://forms.gle/NfrYtrgXoszmbrrx5" target="_blank" rel="noreferrer">
-                    Fill the Google Form <span aria-hidden="true">↗</span>
+                    Request for VIP Access <span aria-hidden="true">↗</span>
                   </a>
                 </p>
               </li>
